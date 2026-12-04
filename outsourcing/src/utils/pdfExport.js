@@ -1,5 +1,14 @@
-import html2canvas from 'html2canvas';
-import { jsPDF } from 'jspdf';
+/**
+ * 按需載入 PDF 相關套件（html2canvas、jspdf 合計數百 KB）。
+ * 線上版只在第一次按下匯出時才下載，加快首頁載入；離線單檔版因建置時關閉分塊，仍全部內嵌。
+ */
+const loadPdfLibs = async () => {
+  const [{ default: html2canvas }, { jsPDF }] = await Promise.all([
+    import('html2canvas'),
+    import('jspdf'),
+  ]);
+  return { html2canvas, jsPDF };
+};
 
 /**
  * 匯出 A4 橫式 PDF 檔案
@@ -15,6 +24,17 @@ export const exportToPdf = async (containerId, filename = '外包工作申請單
   const pageElements = container.querySelectorAll('.a4-page');
   if (!pageElements || pageElements.length === 0) {
     alert('找不到可匯出的 A4 頁面');
+    return false;
+  }
+
+  let html2canvas, jsPDF;
+  try {
+    ({ html2canvas, jsPDF } = await loadPdfLibs());
+  } catch (error) {
+    console.error('PDF 元件載入失敗:', error);
+    if (confirm('PDF 匯出元件載入失敗（可能是網路中斷），是否改用瀏覽器列印另存為 PDF？')) {
+      window.print();
+    }
     return false;
   }
 

@@ -1,16 +1,24 @@
-# React + Vite
+# 外包工作申請單作業檢核表（原始碼）
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+React 19 + Vite + Tailwind 4。正式發布檔由上層的 `build_release.js` 產生，請勿直接修改 `dist/`。
 
-Currently, two official plugins are available:
+## 常用指令
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+```bash
+npm install          # 安裝依賴
+npm run dev          # 本機開發伺服器
+npm run lint         # oxlint 檢查
+npm run build        # 線上版 → dist/（PDF 套件按需分塊載入）
+npm run build -- --mode offline   # 離線版 → dist-offline/（單一 JS，供內嵌成離線單檔）
+```
 
-## React Compiler
+一般只需在專案根目錄執行 `node build_release.js`，會自動跑上述兩種建置，並產出 `outsourcing.html` 與 `outsourcing_v1.0_offline.html`。
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## 目錄
 
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+- `src/App.jsx`：主畫面、驗證、匯出 PDF / JSON
+- `src/components/FormControls.jsx`：左側填寫表單
+- `src/components/A4PreviewLandscape.jsx`：A4 橫式預覽與依實際高度自動分頁
+- `src/constants/formPresets.js`：預設資料、發包目的選項
+- `src/utils/validation.js`：檢核規則
+- `src/utils/pdfExport.js`：PDF 匯出（html2canvas + jspdf，按需載入）

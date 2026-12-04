@@ -1,6 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 const { execSync } = require('child_process');
+const vm = require('vm');
 
 const baseDir = __dirname;
 console.log('=== 開始編譯長庚大學線上公文製作系統 (Portal + Letters + Outsourcing) ===\n');
@@ -109,6 +110,44 @@ const guideHtml = fs.readFileSync(guidePath, 'utf-8');
 let lucideJs = '';
 if (fs.existsSync(lucidePath)) {
     lucideJs = fs.readFileSync(lucidePath, 'utf-8');
+}
+
+// 由完整 lucide.min.js 產生「只含頁面實際用到圖示」的精簡版（完整版約 470 KB）：
+// 逐字沿用 lucide 原始的 createIcons 與元素替換程式碼，只縮小圖示表，因此輸出的 SVG 與完整版一致。
+function buildLucideSubset(lucideSrc, pageHtml) {
+    const names = [...new Set([...pageHtml.matchAll(/data-lucide="([a-z0-9-]+)"/g)].map(m => m[1]))].sort();
+    const ctx = {};
+    ctx.window = ctx;
+    ctx.self = ctx;
+    vm.createContext(ctx);
+    vm.runInContext(lucideSrc, ctx);
+    const toPascal = name => name.split(/[-_ ]+/).filter(Boolean).map(w => w[0].toUpperCase() + w.slice(1)).join('');
+    const icons = {};
+    for (const name of names) {
+        const key = toPascal(name);
+        if (!ctx.lucide[key]) throw new Error(`lucide 找不到圖示：${name}`);
+        icons[key] = ctx.lucide[key];
+    }
+    const helpersStart = lucideSrc.indexOf('const l={xmlns');
+    const helpersEnd = lucideSrc.indexOf(',hh=[', helpersStart);
+    const createStart = lucideSrc.indexOf('const sw=(');
+    const createEnd = lucideSrc.indexOf('};a.', createStart) + 1;
+    if (helpersStart < 0 || helpersEnd < 0 || createStart < 0 || createEnd <= 0) {
+        throw new Error('lucide.min.js 結構與預期不符，無法產生精簡版（是否更新了 lucide 版本？）');
+    }
+    const header = (lucideSrc.match(/^\/\*\*[\s\S]*?\*\//) || [''])[0];
+    return `${header}\n/* 精簡版：僅含 ${names.length} 個圖示（${names.join(', ')}） */\n` +
+        `(function(a){"use strict";${lucideSrc.slice(helpersStart, helpersEnd)};` +
+        `const yw=${JSON.stringify(icons)};${lucideSrc.slice(createStart, createEnd)};` +
+        `a.createIcons=sw;a.icons=yw;})(window.lucide={});`;
+}
+
+// 等頁面其餘內容（內嵌腳本、Modal、替換後的按鈕）都組好後才嵌入，確保掃描得到所有 data-lucide
+function embedLucide(html) {
+    if (!lucideJs) return html;
+    const subset = buildLucideSubset(lucideJs, html);
+    return html.replace(/<script src="(?:https:\/\/unpkg\.com\/lucide@latest|lucide\.min\.js)"><\/script>/,
+        () => `<script>\n/* --- Embedded Lucide Icons --- */\n${escapeInlineScript(subset)}\n</script>`);
 }
 
 // 處理指南 Modal
@@ -247,13 +286,11 @@ document.addEventListener('keydown', (e) => {
 // 3.1 線上正式版：letters.html
 let lettersOnlineHtml = devHtml;
 lettersOnlineHtml = lettersOnlineHtml.replace('<link rel="stylesheet" href="index.css">', () => `<style>\n/* --- Embedded index.css --- */\n${css}\n</style>`);
-if (lucideJs) {
-    lettersOnlineHtml = lettersOnlineHtml.replace(/<script src="(?:https:\/\/unpkg\.com\/lucide@latest|lucide\.min\.js)"><\/script>/, () => `<script>\n/* --- Embedded Lucide Icons --- */\n${lucideJs}\n</script>`);
-}
 lettersOnlineHtml = lettersOnlineHtml.replace(/v1\.0 Dev 1/g, () => 'v1.0 正式版');
 lettersOnlineHtml = lettersOnlineHtml.replace(/<title>.*?<\/title>/, () => '<title>長庚大學 線上公文製作系統 (公函製作 v1.0)</title>');
 let releaseJs = devJs.replace(/version: 'v1\.0 \(Dev 1\)'/, () => "version: 'v1.0'");
 lettersOnlineHtml = lettersOnlineHtml.replace('<script src="app_letters_dev1.js"></script>', () => `<script>\n/* --- Embedded app_letters_dev1.js --- */\n${releaseJs}\n</script>`);
+lettersOnlineHtml = embedLucide(lettersOnlineHtml);
 
 fs.writeFileSync(path.join(baseDir, 'letters.html'), lettersOnlineHtml, 'utf-8');
 fs.writeFileSync(path.join(baseDir, 'letters_v1.0.html'), lettersOnlineHtml, 'utf-8'); // 里程碑存檔
@@ -263,9 +300,6 @@ console.log(`      ✓ letters_v1.0.html 里程碑存檔完成`);
 // 3.2 離線正式版：letters_v1.0_offline.html
 let lettersOfflineHtml = devHtml;
 lettersOfflineHtml = lettersOfflineHtml.replace('<link rel="stylesheet" href="index.css">', () => `<style>\n/* --- Embedded index.css --- */\n${css}\n${modalCss}\n</style>`);
-if (lucideJs) {
-    lettersOfflineHtml = lettersOfflineHtml.replace(/<script src="(?:https:\/\/unpkg\.com\/lucide@latest|lucide\.min\.js)"><\/script>/, () => `<script>\n/* --- Embedded Lucide Icons --- */\n${lucideJs}\n</script>`);
-}
 // 替換使用指南為彈窗
 lettersOfflineHtml = lettersOfflineHtml.replace(
     /<a href="user_guide_letters\.html"[\s\S]*?<\/a>/,
@@ -280,6 +314,7 @@ lettersOfflineHtml = lettersOfflineHtml.replace(/v1\.0 Dev 1/g, () => 'v1.0 離�
 lettersOfflineHtml = lettersOfflineHtml.replace(/<title>.*?<\/title>/, () => '<title>長庚大學 線上公文製作系統 (公函製作 v1.0 離線單檔版)</title>');
 lettersOfflineHtml = lettersOfflineHtml.replace('</body>', () => `${modalHtml}\n</body>`);
 lettersOfflineHtml = lettersOfflineHtml.replace('<script src="app_letters_dev1.js"></script>', () => `<script>\n/* --- Embedded app_letters_dev1.js --- */\n${releaseJs}\n${modalJs}\n</script>`);
+lettersOfflineHtml = embedLucide(lettersOfflineHtml);
 
 fs.writeFileSync(path.join(baseDir, 'letters_v1.0_offline.html'), lettersOfflineHtml, 'utf-8');
 console.log(`      ✓ letters_v1.0_offline.html 產出完成 (${(Buffer.byteLength(lettersOfflineHtml) / 1024).toFixed(1)} KB)\n`);
