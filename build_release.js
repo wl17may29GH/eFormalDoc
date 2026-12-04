@@ -35,7 +35,7 @@ function readViteEntry(dir) {
 
 // 內嵌至 HTML 時，避免程式碼中的 </script 或 <!-- 字串提早結束 / 干擾 <script> 區塊
 function escapeInlineScript(code) {
-    return code.replace(/<\/script/gi, '<\\/script').replace(/<!--/g, '<\\!--');
+    return code.replace(/<\/script/gi, () => '<\\/script').replace(/<!--/g, () => '<\\!--');
 }
 
 const distDir = path.join(outsourcingDir, 'dist');
@@ -114,9 +114,9 @@ if (fs.existsSync(lucidePath)) {
 // 處理指南 Modal
 const guideStyleMatch = guideHtml.match(/<style>([\s\S]*?)<\/style>/);
 let guideCss = guideStyleMatch ? guideStyleMatch[1] : '';
-guideCss = guideCss.replace(/@media print\s*\{[\s\S]*?\}\s*\}/g, '');
-guideCss = guideCss.replace(/\bbody\s*\{/g, '.guide-modal-body {');
-guideCss = guideCss.replace(/\*\s*\{/g, '.guide-modal-window * {');
+guideCss = guideCss.replace(/@media print\s*\{[\s\S]*?\}\s*\}/g, () => '');
+guideCss = guideCss.replace(/\bbody\s*\{/g, () => '.guide-modal-body {');
+guideCss = guideCss.replace(/\*\s*\{/g, () => '.guide-modal-window * {');
 
 const guideStart = guideHtml.indexOf('<div class="guide-container">');
 const guideEnd = guideHtml.lastIndexOf('</div>');
@@ -126,7 +126,7 @@ if (guideStart !== -1 && guideEnd !== -1) {
 }
 guideContent = guideContent.replace(
     /<a href="[^"]*" class="btn-action btn-print-hero">[\s\S]*?<\/a>/,
-    '<button type="button" onclick="closeGuideModal()" class="btn-action btn-print-hero">返回系統操作</button>'
+    () => '<button type="button" onclick="closeGuideModal()" class="btn-action btn-print-hero">返回系統操作</button>'
 );
 
 const modalCss = `
@@ -246,14 +246,14 @@ document.addEventListener('keydown', (e) => {
 
 // 3.1 線上正式版：letters.html
 let lettersOnlineHtml = devHtml;
-lettersOnlineHtml = lettersOnlineHtml.replace('<link rel="stylesheet" href="index.css">', `<style>\n/* --- Embedded index.css --- */\n${css}\n</style>`);
+lettersOnlineHtml = lettersOnlineHtml.replace('<link rel="stylesheet" href="index.css">', () => `<style>\n/* --- Embedded index.css --- */\n${css}\n</style>`);
 if (lucideJs) {
-    lettersOnlineHtml = lettersOnlineHtml.replace(/<script src="(?:https:\/\/unpkg\.com\/lucide@latest|lucide\.min\.js)"><\/script>/, `<script>\n/* --- Embedded Lucide Icons --- */\n${lucideJs}\n</script>`);
+    lettersOnlineHtml = lettersOnlineHtml.replace(/<script src="(?:https:\/\/unpkg\.com\/lucide@latest|lucide\.min\.js)"><\/script>/, () => `<script>\n/* --- Embedded Lucide Icons --- */\n${lucideJs}\n</script>`);
 }
-lettersOnlineHtml = lettersOnlineHtml.replace(/v1\.0 Dev 1/g, 'v1.0 正式版');
-lettersOnlineHtml = lettersOnlineHtml.replace(/<title>.*?<\/title>/, '<title>長庚大學 線上公文製作系統 (公函製作 v1.0)</title>');
-let releaseJs = devJs.replace(/version: 'v1\.0 \(Dev 1\)'/, "version: 'v1.0'");
-lettersOnlineHtml = lettersOnlineHtml.replace('<script src="app_letters_dev1.js"></script>', `<script>\n/* --- Embedded app_letters_dev1.js --- */\n${releaseJs}\n</script>`);
+lettersOnlineHtml = lettersOnlineHtml.replace(/v1\.0 Dev 1/g, () => 'v1.0 正式版');
+lettersOnlineHtml = lettersOnlineHtml.replace(/<title>.*?<\/title>/, () => '<title>長庚大學 線上公文製作系統 (公函製作 v1.0)</title>');
+let releaseJs = devJs.replace(/version: 'v1\.0 \(Dev 1\)'/, () => "version: 'v1.0'");
+lettersOnlineHtml = lettersOnlineHtml.replace('<script src="app_letters_dev1.js"></script>', () => `<script>\n/* --- Embedded app_letters_dev1.js --- */\n${releaseJs}\n</script>`);
 
 fs.writeFileSync(path.join(baseDir, 'letters.html'), lettersOnlineHtml, 'utf-8');
 fs.writeFileSync(path.join(baseDir, 'letters_v1.0.html'), lettersOnlineHtml, 'utf-8'); // 里程碑存檔
@@ -262,24 +262,24 @@ console.log(`      ✓ letters_v1.0.html 里程碑存檔完成`);
 
 // 3.2 離線正式版：letters_v1.0_offline.html
 let lettersOfflineHtml = devHtml;
-lettersOfflineHtml = lettersOfflineHtml.replace('<link rel="stylesheet" href="index.css">', `<style>\n/* --- Embedded index.css --- */\n${css}\n${modalCss}\n</style>`);
+lettersOfflineHtml = lettersOfflineHtml.replace('<link rel="stylesheet" href="index.css">', () => `<style>\n/* --- Embedded index.css --- */\n${css}\n${modalCss}\n</style>`);
 if (lucideJs) {
-    lettersOfflineHtml = lettersOfflineHtml.replace(/<script src="(?:https:\/\/unpkg\.com\/lucide@latest|lucide\.min\.js)"><\/script>/, `<script>\n/* --- Embedded Lucide Icons --- */\n${lucideJs}\n</script>`);
+    lettersOfflineHtml = lettersOfflineHtml.replace(/<script src="(?:https:\/\/unpkg\.com\/lucide@latest|lucide\.min\.js)"><\/script>/, () => `<script>\n/* --- Embedded Lucide Icons --- */\n${lucideJs}\n</script>`);
 }
 // 替換使用指南為彈窗
 lettersOfflineHtml = lettersOfflineHtml.replace(
     /<a href="user_guide_letters\.html"[\s\S]*?<\/a>/,
-    `<button type="button" class="btn btn-secondary" onclick="openGuideModal()" title="開啟內嵌使用指南 (免連網)"><i data-lucide="help-circle"></i><span>使用指南</span></button>`
+    () => `<button type="button" class="btn btn-secondary" onclick="openGuideModal()" title="開啟內嵌使用指南 (免連網)"><i data-lucide="help-circle"></i><span>使用指南</span></button>`
 );
 // 替換下載按鈕為離線指示
 lettersOfflineHtml = lettersOfflineHtml.replace(
     /<a id="btn-download-offline"[\s\S]*?<\/a>/,
-    `<span class="btn btn-secondary" style="background: #f0fdf4; color: #166534; border-color: #bbf7d0; cursor: default;" title="本檔案為獨立單檔，無需連網即可離線使用"><i data-lucide="layers"></i><span>離線單檔版 (v1.0)</span></span>`
+    () => `<span class="btn btn-secondary" style="background: #f0fdf4; color: #166534; border-color: #bbf7d0; cursor: default;" title="本檔案為獨立單檔，無需連網即可離線使用"><i data-lucide="layers"></i><span>離線單檔版 (v1.0)</span></span>`
 );
-lettersOfflineHtml = lettersOfflineHtml.replace(/v1\.0 Dev 1/g, 'v1.0 離線版');
-lettersOfflineHtml = lettersOfflineHtml.replace(/<title>.*?<\/title>/, '<title>長庚大學 線上公文製作系統 (公函製作 v1.0 離線單檔版)</title>');
-lettersOfflineHtml = lettersOfflineHtml.replace('</body>', `${modalHtml}\n</body>`);
-lettersOfflineHtml = lettersOfflineHtml.replace('<script src="app_letters_dev1.js"></script>', `<script>\n/* --- Embedded app_letters_dev1.js --- */\n${releaseJs}\n${modalJs}\n</script>`);
+lettersOfflineHtml = lettersOfflineHtml.replace(/v1\.0 Dev 1/g, () => 'v1.0 離線版');
+lettersOfflineHtml = lettersOfflineHtml.replace(/<title>.*?<\/title>/, () => '<title>長庚大學 線上公文製作系統 (公函製作 v1.0 離線單檔版)</title>');
+lettersOfflineHtml = lettersOfflineHtml.replace('</body>', () => `${modalHtml}\n</body>`);
+lettersOfflineHtml = lettersOfflineHtml.replace('<script src="app_letters_dev1.js"></script>', () => `<script>\n/* --- Embedded app_letters_dev1.js --- */\n${releaseJs}\n${modalJs}\n</script>`);
 
 fs.writeFileSync(path.join(baseDir, 'letters_v1.0_offline.html'), lettersOfflineHtml, 'utf-8');
 console.log(`      ✓ letters_v1.0_offline.html 產出完成 (${(Buffer.byteLength(lettersOfflineHtml) / 1024).toFixed(1)} KB)\n`);

@@ -3,14 +3,17 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>長庚大學公函製作系統</title>
+    <title>長庚大學公文製作系統</title>
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&family=Noto+Serif+TC:wght@400;700&display=swap" rel="stylesheet">
     <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
-    <link rel="stylesheet" href="index.css">
+    <link rel="stylesheet" href="../index.css">
+    <!-- Word Export CDNs (Beta) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/html-docx-js@0.3.1/dist/html-docx.min.js"></script>
 </head>
 <body>
     <!-- Top Navigation -->
@@ -23,7 +26,7 @@
                 <path d="M50,40 L65,55 L55,55 L55,75 L45,75 L45,55 L35,55 Z" fill="#FFFFFF" />
             </svg>
             <div class="logo-text">
-                <h1>長庚大學 <span>公函製作系統</span></h1>
+                <h1>長庚大學 <span>公文製作系統</span></h1>
                 <p>校內發函格式專用 (1.上行文-稿簽 / 2.平行文-業務接洽便函)</p>
             </div>
         </div>
@@ -44,6 +47,9 @@
             <button id="btn-print" class="btn btn-primary" title="列印公文 / 儲存 PDF">
                 <i data-lucide="printer"></i> 列印 / PDF
             </button>
+            <button id="btn-export-docx" class="btn btn-primary" title="匯出為 Word 檔 (.docx)" style="background-color: #2b579a; border-color: #244b83; margin-left: 5px;">
+                <i data-lucide="file-text"></i> 匯出 Word (.docx)
+            </button>
         </div>
     </header>
 
@@ -54,11 +60,23 @@
             <section class="config-card">
                 <h2 class="card-title"><i data-lucide="settings"></i> 公文類型選擇</h2>
                 <div class="form-grid">
-                    <div class="form-group col-span-2">
+                    <div class="form-group">
                         <label for="template-select">公文類別</label>
                         <select id="template-select" style="font-weight: bold; border-color: var(--primary-color);">
                             <option value="upward">1. 上行文 (函 - 稿簽)</option>
                             <option value="parallel_downward">2. 平行文/下行文 (函 - 稿簽)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="preset-select">發文處室預設值</label>
+                        <select id="preset-select">
+                            <option value="custom">自訂欄位</option>
+                            <option value="president">校長室</option>
+                            <option value="academic">教務處</option>
+                            <option value="student">學務處</option>
+                            <option value="general">總務處</option>
+                            <option value="rd">研究發展處</option>
+                            <option value="info">資訊处</option>
                         </select>
                     </div>
                     <div class="form-group col-span-2">
@@ -113,16 +131,8 @@
                         <h3 class="card-subtitle"><i data-lucide="info"></i> 公文基本資訊</h3>
                         <div class="form-grid">
                             <div class="form-group col-span-2">
-                                <label for="up-receiver-mode">受文者模式</label>
-                                <select id="up-receiver-mode">
-                                    <option value="A" selected>內部陳核/草稿 (連動「如正副本」+ 標題「(稿)」)</option>
-                                    <option value="B">正式發文/個別列印 (依正副本對象分頁列印)</option>
-                                    <option value="C">手動輸入</option>
-                                </select>
-                            </div>
-                            <div id="up-receiver-manual-group" class="form-group col-span-2 hidden">
-                                <label for="up-receiver-manual">手動輸入受文者</label>
-                                <input type="text" id="up-receiver-manual" value="">
+                                <label for="up-receiver">受文者</label>
+                                <input type="text" id="up-receiver" value="">
                             </div>
                             <div class="form-group col-span-2">
                                 <label>發文日期 (民國年 / 月 / 日)</label>
@@ -180,18 +190,12 @@
                     <!-- 本文內容 -->
                     <div class="config-card">
                         <h3 class="card-subtitle"><i data-lucide="align-left"></i> 本文內容</h3>
-                        <div class="quick-phrases-container" style="margin-bottom: 12px; font-size: 0.85rem;">
-                            <span style="font-weight: bold; font-size: 0.85rem; color: var(--text-dark); display: block; margin-bottom: 6px;">常見公函用語：</span>
-                            <div class="quick-phrases" style="margin-bottom: 6px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center;">
-                                <span class="phrase-group-label" style="font-weight: 500; color: var(--text-muted); min-width: 80px;">上行文：</span>
-                                <button type="button" class="phrase-tag" data-phrase="檢陳">檢陳</button>
-                                <button type="button" class="phrase-tag" data-phrase="請鑒核">請鑒核</button>
-                            </div>
-                            <div class="quick-phrases" style="margin-bottom: 0; display: flex; flex-wrap: wrap; gap: 6px; align-items: center;">
-                                <span class="phrase-group-label" style="font-weight: 500; color: var(--text-muted); min-width: 80px;">平下行文：</span>
-                                <button type="button" class="phrase-tag" data-phrase="檢送">檢送</button>
-                                <button type="button" class="phrase-tag" data-phrase="請查照">請查照</button>
-                            </div>
+                        <div class="quick-phrases">
+                            <span>常用用語：</span>
+                            <button type="button" class="phrase-tag" data-phrase="檢陳">檢陳</button>
+                            <button type="button" class="phrase-tag" data-phrase="請鑒核">請鑒核</button>
+                            <button type="button" class="phrase-tag" data-phrase="檢送">檢送</button>
+                            <button type="button" class="phrase-tag" data-phrase="請查照">請查照</button>
                         </div>
                         <div class="form-group">
                             <label for="up-subject">主旨</label>
@@ -364,7 +368,7 @@
             <!-- Copyright / License Footer -->
             <div class="sidebar-copyright">
                 <p>© 2026 長庚大學 版權所有</p>
-                <p>公函製作系統</p>
+                <p>公文製作排版系統 v2.0</p>
             </div>
         </aside>
 
@@ -449,19 +453,11 @@
                             <div class="cc-row">
                                 <span class="label">副本：</span><span id="p-up-cc" class="val">○○○○○○</span>
                             </div>
-                            <!-- Parallel/Downward signature seal placeholder (Beta2) -->
-                            <div id="p-up-signature-seal" class="signature-seal-block hidden">
-                                <div class="signature-seal-box">職名簽字章</div>
-                            </div>
                         </div>
 
                         <!-- Footer Principal Sign-off (上行文專用) -->
                         <div id="p-up-principal-signoff" class="principal-signoff-block">
-                            <span>校 長　湯 明 哲</span>
-                            <div class="seal-box">
-                                <div class="seal-box-title">校長</div>
-                                <div class="seal-box-desc">職章</div>
-                            </div>
+                            校 長　湯 明 哲
                         </div>
 
 
@@ -611,6 +607,6 @@
     </div>
 
     <!-- Script imports -->
-    <script src="app_beta2.js"></script>
+    <script src="app_beta.js"></script>
 </body>
 </html>

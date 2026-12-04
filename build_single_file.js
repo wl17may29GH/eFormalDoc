@@ -31,9 +31,9 @@ const guideHtml = fs.readFileSync(guidePath, 'utf-8');
 // 1. 處理使用指南樣式與內嵌 HTML (離線版專用)
 const guideStyleMatch = guideHtml.match(/<style>([\s\S]*?)<\/style>/);
 let guideCss = guideStyleMatch ? guideStyleMatch[1] : '';
-guideCss = guideCss.replace(/@media print\s*\{[\s\S]*?\}\s*\}/g, '');
-guideCss = guideCss.replace(/\bbody\s*\{/g, '.guide-modal-body {');
-guideCss = guideCss.replace(/\*\s*\{/g, '.guide-modal-window * {');
+guideCss = guideCss.replace(/@media print\s*\{[\s\S]*?\}\s*\}/g, () => '');
+guideCss = guideCss.replace(/\bbody\s*\{/g, () => '.guide-modal-body {');
+guideCss = guideCss.replace(/\*\s*\{/g, () => '.guide-modal-window * {');
 
 const guideStart = guideHtml.indexOf('<div class="guide-container">');
 const guideEnd = guideHtml.lastIndexOf('</div>');
@@ -43,7 +43,7 @@ if (guideStart !== -1 && guideEnd !== -1) {
 }
 guideContent = guideContent.replace(
     /<a href="index_beta6\.html" class="btn-action btn-print-hero">[\s\S]*?<\/a>/,
-    '<button type="button" onclick="closeGuideModal()" class="btn-action btn-print-hero">返回系統操作</button>'
+    () => '<button type="button" onclick="closeGuideModal()" class="btn-action btn-print-hero">返回系統操作</button>'
 );
 
 // 離線指南 Modal 樣式
@@ -167,18 +167,18 @@ document.addEventListener('keydown', (e) => {
 // 包含內嵌 CSS + JS (避免快取衝突)，提供下載 index_beta7off.html 按鈕
 // ============================================================
 let onlineHtml = baseHtml;
-onlineHtml = onlineHtml.replace('<link rel="stylesheet" href="index.css">', `<style>\n/* --- Embedded index.css --- */\n${css}\n</style>`);
+onlineHtml = onlineHtml.replace('<link rel="stylesheet" href="index.css">', () => `<style>\n/* --- Embedded index.css --- */\n${css}\n</style>`);
 if (lucideJs) {
-    onlineHtml = onlineHtml.replace(/<script src="(?:https:\/\/unpkg\.com\/lucide@latest|lucide\.min\.js)"><\/script>/, `<script>\n/* --- Embedded Lucide Icons --- */\n${lucideJs}\n</script>`);
+    onlineHtml = onlineHtml.replace(/<script src="(?:https:\/\/unpkg\.com\/lucide@latest|lucide\.min\.js)"><\/script>/, () => `<script>\n/* --- Embedded Lucide Icons --- */\n${lucideJs}\n</script>`);
 }
-onlineHtml = onlineHtml.replace(/Beta 6/g, 'Beta 7');
+onlineHtml = onlineHtml.replace(/Beta 6/g, () => 'Beta 7');
 // 線上版確保下載按鈕指向 index_beta7off.html
 onlineHtml = onlineHtml.replace(
     /href="index_beta7off\.html"\s+download="[^"]*"/,
-    'href="index_beta7off.html" download="長庚大學線上函文製作系統_離線版(Beta7).html"'
+    () => 'href="index_beta7off.html" download="長庚大學線上函文製作系統_離線版(Beta7).html"'
 );
-let beta7OnlineJs = js.replace(/version: 'Beta 6'/, "version: 'Beta 7'");
-onlineHtml = onlineHtml.replace('<script src="app_beta6.js"></script>', `<script>\n/* --- Embedded app_beta6.js --- */\n${beta7OnlineJs}\n</script>`);
+let beta7OnlineJs = js.replace(/version: 'Beta 6'/, () => "version: 'Beta 7'");
+onlineHtml = onlineHtml.replace('<script src="app_beta6.js"></script>', () => `<script>\n/* --- Embedded app_beta6.js --- */\n${beta7OnlineJs}\n</script>`);
 
 fs.writeFileSync(beta7OnlinePath, onlineHtml, 'utf-8');
 // 注意：根目錄 index.html 已升級為入口門戶網 (ode.cgu.edu.tw)，此處僅更新 index_beta7.html 歷史穩定版
@@ -189,26 +189,26 @@ console.log(`[1] 正式發布線上版完成: ${beta7OnlinePath} (${(fs.statSync
 // 包含內嵌 CSS + JS + 內嵌離線使用指南 Modal，獨立單檔免連網
 // ============================================================
 let offlineHtml = baseHtml;
-offlineHtml = offlineHtml.replace('<link rel="stylesheet" href="index.css">', `<style>\n/* --- Embedded index.css --- */\n${css}\n${modalCss}\n</style>`);
+offlineHtml = offlineHtml.replace('<link rel="stylesheet" href="index.css">', () => `<style>\n/* --- Embedded index.css --- */\n${css}\n${modalCss}\n</style>`);
 if (lucideJs) {
-    offlineHtml = offlineHtml.replace(/<script src="(?:https:\/\/unpkg\.com\/lucide@latest|lucide\.min\.js)"><\/script>/, `<script>\n/* --- Embedded Lucide Icons --- */\n${lucideJs}\n</script>`);
+    offlineHtml = offlineHtml.replace(/<script src="(?:https:\/\/unpkg\.com\/lucide@latest|lucide\.min\.js)"><\/script>/, () => `<script>\n/* --- Embedded Lucide Icons --- */\n${lucideJs}\n</script>`);
 }
 // 使用指南替換為彈窗觸發鈕
 offlineHtml = offlineHtml.replace(
     /<a href="user_guide_beta6\.html"[\s\S]*?<\/a>/,
-    `<button type="button" class="btn btn-secondary" onclick="openGuideModal()" title="開啟內嵌使用指南 (免連網)"><i data-lucide="help-circle"></i><span>使用指南</span></button>`
+    () => `<button type="button" class="btn btn-secondary" onclick="openGuideModal()" title="開啟內嵌使用指南 (免連網)"><i data-lucide="help-circle"></i><span>使用指南</span></button>`
 );
 // 下載按鈕替換為離線狀態指示徽章
 offlineHtml = offlineHtml.replace(
     /<a id="btn-download-offline"[\s\S]*?<\/a>/,
-    `<span class="btn btn-secondary" style="background: #f0fdf4; color: #166534; border-color: #bbf7d0; cursor: default;" title="本檔案為獨立單檔，無需連網即可離線使用"><i data-lucide="layers"></i><span>離線單檔版 (Beta 7)</span></span>`
+    () => `<span class="btn btn-secondary" style="background: #f0fdf4; color: #166534; border-color: #bbf7d0; cursor: default;" title="本檔案為獨立單檔，無需連網即可離線使用"><i data-lucide="layers"></i><span>離線單檔版 (Beta 7)</span></span>`
 );
-offlineHtml = offlineHtml.replace(/Beta 6/g, 'Beta 7');
-offlineHtml = offlineHtml.replace(/<title>長庚大學 線上函文製作系統 \(Beta 7\)<\/title>/, '<title>長庚大學 線上函文製作系統 (Beta 7 離線單檔版)</title>');
-offlineHtml = offlineHtml.replace('</body>', `${modalHtml}\n</body>`);
+offlineHtml = offlineHtml.replace(/Beta 6/g, () => 'Beta 7');
+offlineHtml = offlineHtml.replace(/<title>長庚大學 線上函文製作系統 \(Beta 7\)<\/title>/, () => '<title>長庚大學 線上函文製作系統 (Beta 7 離線單檔版)</title>');
+offlineHtml = offlineHtml.replace('</body>', () => `${modalHtml}\n</body>`);
 
-let beta7OfflineJs = js.replace(/version: 'Beta 6'/, "version: 'Beta 7'");
-offlineHtml = offlineHtml.replace('<script src="app_beta6.js"></script>', `<script>\n/* --- Embedded app_beta6.js --- */\n${beta7OfflineJs}\n${modalJs}\n</script>`);
+let beta7OfflineJs = js.replace(/version: 'Beta 6'/, () => "version: 'Beta 7'");
+offlineHtml = offlineHtml.replace('<script src="app_beta6.js"></script>', () => `<script>\n/* --- Embedded app_beta6.js --- */\n${beta7OfflineJs}\n${modalJs}\n</script>`);
 
 fs.writeFileSync(beta7OfflinePath, offlineHtml, 'utf-8');
 fs.writeFileSync(legacyOfflinePath, offlineHtml, 'utf-8'); // 相容舊檔名

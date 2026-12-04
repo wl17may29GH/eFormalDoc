@@ -96,6 +96,9 @@ eFormalDoc/
 │   ├── index_beta7.html                 <-- Beta 7 線上穩定版封存
 │   └── index_beta7off.html              <-- Beta 7 離線版封存
 │
+├── 🗄️ 早期版本封存 (Beta 1 ~ 5)
+│   └── archive/                         <-- index_beta~beta5、app_beta~beta5、舊版使用指南
+│
 ├── 🛠️ 自動化編譯發布腳本
 │   └── build_release.js                 <-- 自動構建 Vite、封裝單檔發布與更新入口網
 │
