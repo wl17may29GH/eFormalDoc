@@ -11,23 +11,37 @@ console.log('=== 開始編譯長庚大學線上公文製作系統 (Portal + Lett
 const outsourcingDir = path.join(baseDir, 'outsourcing');
 if (fs.existsSync(outsourcingDir)) {
     console.log('[1/4] 正在建置外包檢核表系統 (Vite App)...');
+    const npmCmd = process.platform === 'win32' ? 'npm.cmd' : 'npm';
     try {
-        execSync('npm.cmd run build', { cwd: outsourcingDir, stdio: 'inherit' });
+        // 線上版 (dist/，允許動態分塊)
+        execSync(`${npmCmd} run build`, { cwd: outsourcingDir, stdio: 'inherit', shell: true });
+        // 離線版 (dist-offline/，單一 JS 檔，供內嵌成離線單檔)
+        execSync(`${npmCmd} run build -- --mode offline`, { cwd: outsourcingDir, stdio: 'inherit', shell: true });
         console.log('      外包檢核表系統建置成功！\n');
     } catch (err) {
         console.warn('      [警告] outsourcing 建置警告，使用既有 dist:', err.message);
     }
 }
 
-// 取得最新 Vite 建置出來的 asset 檔名
-const distDir = path.join(outsourcingDir, 'dist');
-let outsourcingCssFile = '';
-let outsourcingJsFile = '';
-if (fs.existsSync(path.join(distDir, 'assets'))) {
-    const assets = fs.readdirSync(path.join(distDir, 'assets'));
-    outsourcingCssFile = assets.find(f => f.endsWith('.css')) || '';
-    outsourcingJsFile = assets.find(f => f.endsWith('.js')) || '';
+// 從 Vite 產出的 index.html 解析入口 JS / CSS 檔名 (避免誤抓動態分塊檔)
+function readViteEntry(dir) {
+    const htmlPath = path.join(dir, 'index.html');
+    if (!fs.existsSync(htmlPath)) return { css: '', js: '' };
+    const html = fs.readFileSync(htmlPath, 'utf-8');
+    const js = (html.match(/<script[^>]*src="\.\/assets\/([^"]+\.js)"/) || [])[1] || '';
+    const css = (html.match(/<link[^>]*href="\.\/assets\/([^"]+\.css)"/) || [])[1] || '';
+    return { css, js };
 }
+
+// 內嵌至 HTML 時，避免程式碼中的 </script 或 <!-- 字串提早結束 / 干擾 <script> 區塊
+function escapeInlineScript(code) {
+    return code.replace(/<\/script/gi, '<\\/script').replace(/<!--/g, '<\\!--');
+}
+
+const distDir = path.join(outsourcingDir, 'dist');
+const offlineDistDir = path.join(outsourcingDir, 'dist-offline');
+const { css: outsourcingCssFile, js: outsourcingJsFile } = readViteEntry(distDir);
+const { css: offlineCssFile, js: offlineJsFile } = readViteEntry(offlineDistDir);
 
 // -------------------------------------------------------------
 // 2. 產出根目錄 outsourcing.html 及離線單檔版
@@ -51,9 +65,12 @@ if (outsourcingCssFile && outsourcingJsFile) {
     fs.writeFileSync(path.join(baseDir, 'outsourcing.html'), outsourcingOnlineHtml, 'utf-8');
     console.log(`      ✓ outsourcing.html 產出完成 (${(Buffer.byteLength(outsourcingOnlineHtml) / 1024).toFixed(1)} KB)`);
 
-    // 離線單檔版 (內嵌 CSS 與 JS，免連網零相依)
-    const outCssContent = fs.readFileSync(path.join(distDir, 'assets', outsourcingCssFile), 'utf-8');
-    const outJsContent = fs.readFileSync(path.join(distDir, 'assets', outsourcingJsFile), 'utf-8');
+}
+if (offlineCssFile && offlineJsFile) {
+    // 離線單檔版 (內嵌 CSS 與單一 JS，免連網零相依)
+    // 使用內嵌 <script type="module">：內嵌 module 不受 file:/// CORS 限制，且支援 bundle 中的 import.meta
+    const outCssContent = fs.readFileSync(path.join(offlineDistDir, 'assets', offlineCssFile), 'utf-8');
+    const outJsContent = escapeInlineScript(fs.readFileSync(path.join(offlineDistDir, 'assets', offlineJsFile), 'utf-8'));
     const outsourcingOfflineHtml = `<!doctype html>
 <html lang="zh-TW">
   <head>
@@ -66,7 +83,7 @@ ${outCssContent}
   </head>
   <body>
     <div id="root"></div>
-    <script>
+    <script type="module">
 ${outJsContent}
     </script>
   </body>

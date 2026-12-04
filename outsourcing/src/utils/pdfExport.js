@@ -28,6 +28,13 @@ export const exportToPdf = async (containerId, filename = '外包工作申請單
   offscreenContainer.style.backgroundColor = '#ffffff';
   document.body.appendChild(offscreenContainer);
 
+  // 修正文字下移壓線：html2canvas 以 body 下隱藏 div 內的 1x1 <img> 量測字型基線，
+  // 但 Tailwind preflight 的 img { display: block } 會讓該 img 換行，基線被高估，文字整體往下偏移。
+  // 匯出期間暫時讓該量測用 img 回復行內顯示，結束後移除，不影響頁面其他圖片。
+  const metricsFixStyle = document.createElement('style');
+  metricsFixStyle.textContent = 'body > div[style*="visibility: hidden"] > img { display: inline !important; }';
+  document.head.appendChild(metricsFixStyle);
+
   try {
     const pdf = new jsPDF({
       orientation: 'landscape',
@@ -86,6 +93,7 @@ export const exportToPdf = async (containerId, filename = '外包工作申請單
     }
     return false;
   } finally {
+    metricsFixStyle.remove();
     if (offscreenContainer.parentNode) {
       offscreenContainer.parentNode.removeChild(offscreenContainer);
     }
