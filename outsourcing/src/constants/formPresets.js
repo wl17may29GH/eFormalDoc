@@ -1,6 +1,18 @@
 // 系統固定版本號（由系統維護，非使用者填寫）
 export const SYSTEM_VERSION = "2026/10/05 版本";
 
+// 發包目的選項 (表單按鈕、摘要標籤、A4 表頭共用)
+// label：按鈕與表頭簡稱；hint：補充說明 (顯示於標的性質列)；nature：標的性質說明
+// cycleLabel：項序 2 週期名稱 (場地外租為向廠商收取租金，故為收款週期)
+export const PURPOSE_OPTIONS = {
+  asset:   { label: '維護特定標的', hint: '固定資產',     nature: '固定資產設備全責保養', cycleLabel: '付款週期' },
+  service: { label: '一般勞務',     hint: '如清潔、專利', nature: '一般勞務承攬',         cycleLabel: '付款週期' },
+  rental:  { label: '場地外租',     hint: '如攤商、機台', nature: '校內場地外租經營',     cycleLabel: '收款週期' },
+};
+
+// 取得發包目的設定 (未知值回退為維護特定標的)
+export const getPurpose = (purposeType) => PURPOSE_OPTIONS[purposeType] || PURPOSE_OPTIONS.asset;
+
 // 初始空白資料 (新建案件時清空為此狀態)
 export const INITIAL_FORM_DATA = {
   // 基本公文資訊 (空白待填)

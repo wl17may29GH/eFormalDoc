@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import HeaderNav from './components/HeaderNav';
 import FormControls from './components/FormControls';
-import A4PreviewLandscape, { shouldPaginate } from './components/A4PreviewLandscape';
+import A4PreviewLandscape from './components/A4PreviewLandscape';
 import { INITIAL_FORM_DATA } from './constants/formPresets';
 import { validateChecklist } from './utils/validation';
 import { exportToPdf } from './utils/pdfExport';
@@ -29,6 +29,11 @@ export default function App() {
     fresh.fillDate = new Date().toISOString().slice(0, 10);
     return fresh;
   });
+
+  // 預覽實際分頁頁數 (由 A4PreviewLandscape 依 DOM 量測結果回報)
+  const [pageCount, setPageCount] = useState(1);
+  // 單一項目內容超過一整頁的項序 (超出部分無法完整印出)
+  const [oversizedSeqs, setOversizedSeqs] = useState([]);
 
   // PDF 匯出進行中狀態
   const [isExportingPdf, setIsExportingPdf] = useState(false);
@@ -150,8 +155,7 @@ export default function App() {
     if (!checkValidation() || isExportingPdf) return;
     setIsExportingPdf(true);
     try {
-      const isMulti = shouldPaginate(formData);
-      const filename = `外包工作申請單作業檢核表_${formData.outsourceType === 'initial' ? '首次外包' : '續外包'}${isMulti ? '_共2頁' : ''}.pdf`;
+      const filename = `外包工作申請單作業檢核表_${formData.outsourceType === 'initial' ? '首次外包' : '續外包'}${pageCount > 1 ? `_共${pageCount}頁` : ''}.pdf`;
       await exportToPdf('a4-print-target-landscape', filename);
     } finally {
       setIsExportingPdf(false);
@@ -304,14 +308,22 @@ export default function App() {
                 fontSize: '0.78rem', 
                 padding: '2px 8px', 
                 borderRadius: '12px', 
-                background: shouldPaginate(formData) ? '#EFF6FF' : '#F1F5F9',
-                color: shouldPaginate(formData) ? '#1D4ED8' : '#475569',
-                border: shouldPaginate(formData) ? '1px solid #BFDBFE' : '1px solid #CBD5E1',
+                background: pageCount > 1 ? '#EFF6FF' : '#F1F5F9',
+                color: pageCount > 1 ? '#1D4ED8' : '#475569',
+                border: pageCount > 1 ? '1px solid #BFDBFE' : '1px solid #CBD5E1',
                 fontWeight: 600,
                 marginLeft: '6px'
               }}>
-                {shouldPaginate(formData) ? '📄 自動延伸為 2 頁 (內容完整排版)' : '📄 標準單頁 A4 (共 1 頁)'}
+                {pageCount > 1 ? `📄 自動延伸為 ${pageCount} 頁 (內容完整排版)` : '📄 標準單頁 A4 (共 1 頁)'}
               </span>
+              {oversizedSeqs.length > 0 && (
+                <span
+                  title="單一項目無法跨頁拆分，超過一頁的內容在預覽、列印與 PDF 中會被截斷"
+                  style={{ fontSize: '0.78rem', padding: '2px 8px', borderRadius: '12px', background: '#FEF2F2', color: '#B91C1C', border: '1px solid #FECACA', fontWeight: 600, marginLeft: '6px' }}
+                >
+                  ⚠ 第 {oversizedSeqs.join('、')} 項內容超過一頁，超出部分將被截斷，請精簡內容
+                </span>
+              )}
             </div>
 
             <div className="preview-options">
@@ -362,7 +374,7 @@ export default function App() {
                 transition: 'transform 0.15s ease-out'
               }}
             >
-              <A4PreviewLandscape data={formData} />
+              <A4PreviewLandscape data={formData} onPageCountChange={setPageCount} onOversizedItemsChange={setOversizedSeqs} />
             </div>
           </div>
 

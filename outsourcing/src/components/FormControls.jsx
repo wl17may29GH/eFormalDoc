@@ -14,11 +14,13 @@ import {
   BookOpen
 } from 'lucide-react';
 import { calculateAnnualRatio } from '../utils/validation';
+import { PURPOSE_OPTIONS, getPurpose } from '../constants/formPresets';
 
 export default function FormControls({ data, onChange }) {
   const isInitial = data.outsourceType === 'initial';
   const isRenew = data.outsourceType === 'renew';
   const isAsset = data.purposeType === 'asset';
+  const purpose = getPurpose(data.purposeType);
 
   // 卡片展開/收合狀態
   const [cardStates, setCardStates] = useState({
@@ -135,7 +137,7 @@ export default function FormControls({ data, onChange }) {
             <Settings style={{ width: '18px', height: '18px', color: 'var(--primary-color)' }} />
             <span>一、發包基本條件</span>
             <span className="card-badge-summary">
-              {isInitial ? '首次外包' : '續外包'} · {isAsset ? '維護特定標的' : '純勞務'}
+              {isInitial ? '首次外包' : '續外包'} · {purpose.label}
             </span>
           </div>
           <span className="toggle-arrow">▼</span>
@@ -171,25 +173,23 @@ export default function FormControls({ data, onChange }) {
             {/* 發包目的 */}
             <div className="form-group col-span-2">
               <label>發包目的</label>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px', marginTop: '4px' }}>
-                <button
-                  type="button"
-                  onClick={() => onChange({ ...data, purposeType: 'asset' })}
-                  className={`btn ${isAsset ? 'btn-primary' : 'btn-secondary'}`}
-                  style={{ justifyContent: 'center' }}
-                >
-                  {isAsset ? <CheckSquare style={{ width: '16px', height: '16px' }} /> : <Square style={{ width: '16px', height: '16px' }} />}
-                  維護特定標的 (資產類)
-                </button>
-                <button
-                  type="button"
-                  onClick={() => onChange({ ...data, purposeType: 'service' })}
-                  className={`btn ${!isAsset ? 'btn-primary' : 'btn-secondary'}`}
-                  style={{ justifyContent: 'center' }}
-                >
-                  {!isAsset ? <CheckSquare style={{ width: '16px', height: '16px' }} /> : <Square style={{ width: '16px', height: '16px' }} />}
-                  純勞務 (非資產類)
-                </button>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '8px', marginTop: '4px' }}>
+                {Object.entries(PURPOSE_OPTIONS).map(([value, opt]) => {
+                  const selected = data.purposeType === value;
+                  return (
+                    <button
+                      key={value}
+                      type="button"
+                      onClick={() => onChange({ ...data, purposeType: value })}
+                      className={`btn ${selected ? 'btn-primary' : 'btn-secondary'}`}
+                      style={{ justifyContent: 'center', whiteSpace: 'nowrap', padding: '0 6px' }}
+                      title={`${opt.label} (${opt.hint})`}
+                    >
+                      {selected ? <CheckSquare style={{ width: '16px', height: '16px', flexShrink: 0 }} /> : <Square style={{ width: '16px', height: '16px', flexShrink: 0 }} />}
+                      {opt.label}
+                    </button>
+                  );
+                })}
               </div>
             </div>
 
@@ -204,7 +204,7 @@ export default function FormControls({ data, onChange }) {
                 fontSize: '0.85rem',
                 fontWeight: 600
               }}>
-                標的性質：{isAsset ? '固定資產設備全責保養' : '日常勞務承攬'}
+                標的性質：{purpose.nature}{purpose.nature.includes(purpose.hint) ? '' : `（${purpose.hint}）`}
               </div>
             </div>
           </div>
@@ -272,9 +272,9 @@ export default function FormControls({ data, onChange }) {
           <div style={{ background: '#F8FAFC', padding: '10px 12px', borderRadius: '6px', border: '1px solid #E2E8F0', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <div>
               <span style={{ fontWeight: 'bold', color: '#1E293B' }}>
-                付款週期 <span style={{ color: '#EF4444' }}>*</span>
+                {purpose.cycleLabel} <span style={{ color: '#EF4444' }}>*</span>
               </span>
-              <p style={{ color: 'var(--text-muted)' }}>已確認申請單與承攬書之付款週期一致。</p>
+              <p style={{ color: 'var(--text-muted)' }}>已確認申請單與承攬書之{purpose.cycleLabel}一致。</p>
             </div>
             <label style={{ display: 'flex', alignItems: 'center', gap: '6px', cursor: 'pointer' }}>
               <input
@@ -570,7 +570,7 @@ export default function FormControls({ data, onChange }) {
               擬外包資料 (*金額皆未稅) <span style={{ color: '#EF4444' }}>*</span>
             </span>
             <p style={{ color: 'var(--text-muted)', marginBottom: '8px' }}>
-              月工作量、單價、總金額及付款週期等內容，均與相關佐證資料相符。
+              月工作量、單價、總金額及{purpose.cycleLabel}等內容，均與相關佐證資料相符。
             </p>
 
             {isInitial ? (
@@ -817,7 +817,7 @@ export default function FormControls({ data, onChange }) {
           </div>
           <div style={{ display: 'flex', alignItems: 'flex-start', gap: '6px' }}>
             <span style={{ fontWeight: 'bold', color: 'var(--primary-color)' }}>2.</span>
-            <span><strong>勞務外包：</strong>「非資產設備類維護案」之外包工作申請，固定資產建檔證明得免附，保固證明可免。</span>
+            <span><strong>一般勞務 / 場地外租：</strong>非屬固定資產設備維護之外包工作申請，固定資產建檔證明得免附，保固證明可免。</span>
           </div>
           <div style={{ display: 'flex', alignItems: 'flex-start', gap: '6px' }}>
             <span style={{ fontWeight: 'bold', color: 'var(--primary-color)' }}>3.</span>

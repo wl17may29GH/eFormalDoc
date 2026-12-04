@@ -1,3 +1,4 @@
+import { getPurpose } from '../constants/formPresets';
 /**
  * 檢核表必填欄位驗證邏輯
  * 依據外包業務檢核標準進行校驗
@@ -15,9 +16,10 @@ export function validateChecklist(data) {
     errors.push('【項序 1 外包時效】若未符合提前辦理，必須填寫「延遲原因說明」。');
   }
 
-  // 3. 共同項目 2：付款週期
+  // 3. 共同項目 2：付款週期 (場地外租為收款週期)
   if (!data.item2_payment_checked) {
-    errors.push('【項序 2 付款週期】為必選項目，需確認申請單與承攬書之付款週期一致。');
+    const cycle = getPurpose(data.purposeType).cycleLabel;
+    errors.push(`【項序 2 ${cycle}】為必選項目，需確認申請單與承攬書之${cycle}一致。`);
   }
 
   // 4. 共同項目 3：法務室業洽函
