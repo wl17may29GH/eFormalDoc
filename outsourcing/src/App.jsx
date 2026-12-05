@@ -193,7 +193,7 @@ export default function App() {
   };
 
   return (
-    <div style={{ height: '100vh', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
+    <div className="app-shell">
       
       {/* 頂部導覽列 (比照 index_beta7.html) */}
       <HeaderNav

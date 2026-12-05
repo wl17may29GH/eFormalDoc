@@ -180,4 +180,22 @@ for (const t of targets) {
     }
     assert.deepEqual(page.errors, []);
   });
+
+  test(`${t.name}：列印 / 另存 PDF，頁數與預覽一致且每頁對齊紙張`, { skip }, async () => {
+    await page.goto(t.url());
+    for (const draft of [drafts.long, drafts.verylong]) {
+      await loadDraft(draft);
+      const previewPages = (await readPages()).length;
+      const pdf = await page.printToPdf();
+      const pdfPages = (pdf.toString('latin1').match(/\/Type\s*\/Page[^s]/g) || []).length;
+      assert.equal(pdfPages, previewPages, `列印 PDF 頁數 ${pdfPages} 與預覽頁數 ${previewPages} 不符（外殼 overflow 裁切？）`);
+      // 列印樣式下，第 i 頁應從第 i 張紙的頂端開始（A4 橫式高 210mm）
+      await page.cdp('Emulation.setEmulatedMedia', { media: 'print' });
+      const tops = await page.eval(`[...document.querySelectorAll('#a4-print-target-landscape .a4-page')].map(p => p.getBoundingClientRect().top + scrollY)`);
+      await page.cdp('Emulation.setEmulatedMedia', { media: '' });
+      const paper = 210 * 96 / 25.4;
+      tops.forEach((y, i) => assert.ok(Math.abs(y - i * paper) < 2, `列印時第 ${i + 1} 頁起點 ${y.toFixed(1)}px，應為 ${(i * paper).toFixed(1)}px`));
+    }
+    assert.deepEqual(page.errors, []);
+  });
 }

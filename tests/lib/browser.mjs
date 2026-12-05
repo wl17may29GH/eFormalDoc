@@ -140,16 +140,25 @@ export async function launch({ width = 1800, height = 1100 } = {}) {
     },
     /** 目前已載入的 JS 資源檔名 */
     resources: () => page.eval(`performance.getEntriesByType('resource').map(r => r.name.split('/').pop()).filter(n => n.endsWith('.js'))`),
-    /** 執行觸發下載的運算式，等待並回傳下載檔案 { name, size }（逾時回傳 null） */
+    /** 直接送出 DevTools Protocol 指令到此分頁 */
+    cdp: (method, params = {}) => send(method, params, sessionId),
+    /** 以瀏覽器列印引擎輸出 PDF（等同使用者按「列印 → 另存為 PDF」），回傳 Buffer */
+    async printToPdf() {
+      const { data } = await send('Page.printToPDF', { preferCSSPageSize: true, printBackground: true }, sessionId);
+      return Buffer.from(data, 'base64');
+    },
+    /** 執行觸發下載的運算式，等待並回傳下載檔案 { name, size, path }（逾時回傳 null） */
     async download(triggerExpression, timeoutMs = 30000) {
-      for (const f of fs.readdirSync(downloadDir)) fs.rmSync(path.join(downloadDir, f), { force: true });
+      // 每次下載使用全新子資料夾：不必刪除可能仍被 Chrome 佔用的舊檔（Windows 會 EPERM），也不會誤抓殘留檔
+      const dir = fs.mkdtempSync(path.join(downloadDir, 'dl-'));
+      await send('Browser.setDownloadBehavior', { behavior: 'allow', downloadPath: dir });
       await page.eval(triggerExpression);
       for (let t = 0; t < timeoutMs; t += 250) {
         await sleep(250);
-        const done = fs.readdirSync(downloadDir).filter(f => !f.endsWith('.crdownload') && !f.endsWith('.tmp'));
+        const done = fs.readdirSync(dir).filter(f => !f.endsWith('.crdownload') && !f.endsWith('.tmp'));
         if (done.length) {
           await sleep(250);
-          const file = path.join(downloadDir, done[0]);
+          const file = path.join(dir, done[0]);
           return { name: done[0], size: fs.statSync(file).size, path: file };
         }
       }

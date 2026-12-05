@@ -35,6 +35,14 @@ body {
   overflow: hidden;
 }
 
+/* 最外層應用外殼：固定為一個螢幕高，內部各面板自行捲動 */
+.app-shell {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
 /* Header */
 .app-header {
   background-color: #FFFFFF;
@@ -485,6 +493,15 @@ body {
     margin: 0;
   }
 
+  /* 解除螢幕版的「固定一個螢幕高 + overflow: hidden」外殼，否則第 2 頁之後會被裁掉、只印出 1 頁 */
+  html, body, #root, .app-shell, .app-container, .preview-panel {
+    display: block !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
   html, body {
     background: #ffffff !important;
     margin: 0 !important;
@@ -516,6 +533,8 @@ body {
 
   .preview-scale-wrapper {
     transform: none !important;
+    /* 螢幕版縮放有 0.15s 過渡動畫，列印時須立即回到 100%，否則可能以縮小比例排版 */
+    transition: none !important;
     margin: 0 !important;
     width: 100% !important;
   }
