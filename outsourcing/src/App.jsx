@@ -5,14 +5,7 @@ import A4PreviewLandscape from './components/A4PreviewLandscape';
 import { INITIAL_FORM_DATA } from './constants/formPresets';
 import { validateChecklist } from './utils/validation';
 import { exportToPdf } from './utils/pdfExport';
-import { 
-  Eye, 
-  RefreshCw, 
-  Sliders, 
-  AlertTriangle, 
-  X,
-  FileCheck2
-} from 'lucide-react';
+import { Eye, AlertTriangle, X } from 'lucide-react';
 
 const STORAGE_KEY = 'outsourcing_check_form_v3';
 
@@ -181,7 +174,7 @@ export default function App() {
         const imported = JSON.parse(e.target.result);
         setFormData(imported);
         alert('公文檢核表資料匯入成功！');
-      } catch (err) {
+      } catch {
         alert('匯入失敗：檔案格式不正確，請選擇有效的檢核表 JSON 檔案。');
       }
     };

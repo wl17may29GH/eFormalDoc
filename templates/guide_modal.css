@@ -1,0 +1,68 @@
+
+/* --- Embedded User Guide Modal Styles (Offline Release) --- */
+.guide-modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: rgba(15, 23, 42, 0.75);
+    backdrop-filter: blur(4px);
+    z-index: 999999;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    box-sizing: border-box;
+}
+.guide-modal-window {
+    background: #f8fafc;
+    width: 100%;
+    max-width: 1080px;
+    height: 92vh;
+    border-radius: 12px;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.45);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border: 1px solid #cbd5e1;
+}
+.guide-modal-header {
+    background: #1e293b;
+    color: #f8fafc;
+    padding: 12px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-shrink: 0;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.15);
+}
+.btn-close-modal {
+    background: #ef4444;
+    color: #ffffff;
+    border: none;
+    padding: 6px 14px;
+    border-radius: 6px;
+    font-size: 0.88rem;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background 0.2s;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+.btn-close-modal:hover {
+    background: #dc2626;
+}
+.guide-modal-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 24px 32px 48px 32px;
+    scroll-behavior: smooth;
+}
+@media print {
+    .guide-modal-overlay {
+        display: none !important;
+    }
+}
+{{GUIDE_CSS}}

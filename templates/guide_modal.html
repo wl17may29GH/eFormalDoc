@@ -1,0 +1,16 @@
+
+<!-- 內嵌離線使用指南 Modal (公函製作 v1.0 離線單檔版專用) -->
+<div id="guide-modal-overlay" class="guide-modal-overlay" onclick="handleGuideOverlayClick(event)">
+    <div class="guide-modal-window">
+        <div class="guide-modal-header">
+            <div style="display: flex; align-items: center; gap: 8px;">
+                <i data-lucide="help-circle" style="width: 20px; height: 20px; color: #f59e0b;"></i>
+                <strong style="font-size: 1.05rem; letter-spacing: 0.5px;">長庚大學 線上公文製作系統 使用指南 (公函製作 v1.0 離線版)</strong>
+            </div>
+            <button type="button" class="btn-close-modal" onclick="closeGuideModal()" title="關閉指南 (Esc)">✕ 關閉指南</button>
+        </div>
+        <div class="guide-modal-body" id="guide-modal-body">
+            {{GUIDE_CONTENT}}
+        </div>
+    </div>
+</div>

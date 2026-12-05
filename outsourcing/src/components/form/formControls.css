@@ -1,0 +1,120 @@
+/* 外包檢核表左側編輯面板樣式（原 FormControls.jsx 行內樣式，數值維持不變）
+ * 注意：.editor-panel 內所有文字字級由 --editor-font-size !important 統一控制，此處 font-size 僅為後備值。 */
+
+.fc-panel { display: flex; flex-direction: column; gap: 14px; }
+
+/* 圖示尺寸 (lucide-react 的 width/height 屬性會被 CSS 覆蓋) */
+.fc-icon-14 { width: 14px; height: 14px; }
+.fc-icon-16 { width: 16px; height: 16px; }
+.fc-icon-18 { width: 18px; height: 18px; }
+
+/* 二選一 / 三選一 按鈕群組 */
+.fc-choices { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.fc-choices--3 { grid-template-columns: repeat(3, 1fr); }
+.fc-choices--spaced { margin-top: 4px; }
+.btn.fc-choice--compact { white-space: nowrap; padding: 0 6px; }
+.fc-choice--compact svg { flex-shrink: 0; }
+
+/* 標的性質說明列 */
+.fc-nature {
+  background: var(--primary-light);
+  color: #B45309;
+  border: 1px solid #FCD34D;
+  border-radius: 6px;
+  padding: 7px 12px;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+/* 檢核項目方塊 */
+.fc-item { background: #F8FAFC; padding: 10px 12px; border-radius: 6px; border: 1px solid #E2E8F0; }
+.fc-item--roomy { padding: 12px; }
+.fc-item--highlight { background: var(--primary-light); border-color: #FCD34D; }
+.fc-row { display: flex; justify-content: space-between; align-items: center; }
+.fc-row--top { align-items: flex-start; }
+.fc-row--gap { gap: 8px; }
+.fc-item-title { font-weight: bold; color: #1E293B; }
+.fc-item-title--block { display: block; margin-bottom: 2px; }
+.fc-desc { color: var(--text-muted); }
+.fc-required { color: #EF4444; }
+.fc-required--tag { margin-left: 4px; }
+
+/* 勾選框 + 狀態文字 */
+.fc-check { display: flex; align-items: center; gap: 6px; cursor: pointer; }
+.fc-check input { width: 18px; height: 18px; accent-color: var(--primary-color); }
+.fc-check-text { font-weight: 600; color: #64748B; }
+.fc-check-text.is-checked { color: #1D4ED8; }
+
+/* 「略」與「可免」標示 */
+.fc-badge { background: #E2E8F0; color: #64748B; padding: 2px 8px; border-radius: 4px; font-weight: bold; }
+.fc-badge--exempt { color: #475569; padding: 3px 8px; }
+
+/* 勾選後展開的補充區塊 */
+.fc-subsection { margin-top: 8px; padding-top: 8px; border-top: 1px dashed #CBD5E1; }
+.fc-subtitle { font-weight: 600; color: var(--text-dark); display: block; margin-bottom: 6px; }
+
+/* 白底內框（資產清單、維護費占比） */
+.fc-box { background: #FFFFFF; padding: 10px; border-radius: 6px; border: 1px solid #E2E8F0; margin-top: 6px; }
+.fc-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.fc-inline { display: flex; gap: 6px; }
+
+/* 欄位標籤與輸入框 */
+.fc-label { color: var(--text-muted); display: block; margin-bottom: 2px; }
+.fc-label--danger { color: #DC2626; font-weight: 600; }
+.fc-label--strong { font-weight: bold; margin-bottom: 4px; }
+.fc-input { padding: 6px 8px; border: 1px solid var(--border-color); border-radius: 4px; }
+.fc-input--sm { padding: 5px 8px; }
+.fc-input--full { width: 100%; }
+.fc-input--mono { font-family: monospace; }
+.fc-input--ratio { font-weight: bold; color: var(--primary-color); }
+.fc-grow { flex: 1; }
+.fc-textarea { width: 100%; padding: 6px 8px; border: 1px solid var(--border-color); border-radius: 4px; }
+.fc-textarea--danger { padding: 6px 10px; border-color: #F87171; background: #FEF2F2; }
+.fc-textarea--warn { border-color: #FCA5A5; }
+.fc-textarea--roomy { padding: 8px; }
+
+/* 資產清單 */
+.fc-asset-row { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
+.fc-asset-index { color: var(--text-muted); width: 18px; }
+.fc-asset-no { width: 130px; }
+.fc-asset-value { display: flex; align-items: center; gap: 4px; flex: 1; }
+.fc-asset-list-title { font-weight: bold; color: var(--text-dark); }
+.fc-asset-total { text-align: right; color: #1E293B; font-weight: 600; border-top: 1px solid #F1F5F9; padding-top: 6px; }
+.fc-asset-total-value { color: var(--primary-color); font-family: monospace; font-weight: bold; margin-left: 4px; }
+.fc-btn-icon { display: flex; align-items: center; gap: 3px; }
+.fc-icon-btn { border: none; background: transparent; cursor: pointer; color: #94A3B8; }
+
+/* 提示文字 */
+.fc-tip { font-size: 0.82rem; color: #64748B; }
+.fc-note {
+  margin-top: 8px;
+  padding: 6px 10px;
+  background: #FEF3C7;
+  color: #92400E;
+  border-radius: 4px;
+  font-size: 0.82rem;
+  border: 1px solid #FDE68A;
+}
+.fc-verified { background: #ECFDF5; color: #065F46; padding: 8px 12px; border-radius: 4px; font-weight: 600; }
+
+/* 卡片內容排版 */
+.fc-stack { display: flex; flex-direction: column; gap: 12px; }
+.collapsible-card .card-body-content.fc-guidelines {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: #334155;
+  background: #F8FAFC;
+}
+.fc-guideline { display: flex; align-items: flex-start; gap: 6px; }
+.fc-guideline-no { font-weight: bold; color: var(--primary-color); }
+
+/* 間距 (放在最後，同權重時優先) */
+.fc-nowrap { white-space: nowrap; }
+.fc-mt-2 { margin-top: 2px; }
+.fc-mt-4 { margin-top: 4px; }
+.fc-mt-6 { margin-top: 6px; }
+.fc-mt-8 { margin-top: 8px; }
+.fc-mb-4 { margin-bottom: 4px; }
+.fc-mb-6 { margin-bottom: 6px; }
+.fc-mb-8 { margin-bottom: 8px; }

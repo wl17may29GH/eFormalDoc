@@ -100,6 +100,16 @@ export function validateChecklist(data) {
 }
 
 /**
+ * 加總固定資產取得價值（可含千分位逗號；空白或無法解析者視為 0）
+ */
+export function sumAssetValues(assets = []) {
+  return assets.reduce((sum, item) => {
+    const val = parseFloat((item.value || '0').replace(/,/g, ''));
+    return sum + (isNaN(val) ? 0 : val);
+  }, 0);
+}
+
+/**
  * 自動計算維護費占原資產取得價值百分比
  * 依據第 3 次修正二：以百分比格式呈現，取到小數點後第 1 位，於第 2 位四捨五入到第 1 位
  * 公式：( (本案一年維護費(未稅) / 固定資產取得價值(未稅)) * 100 ).toFixed(1) + '%'

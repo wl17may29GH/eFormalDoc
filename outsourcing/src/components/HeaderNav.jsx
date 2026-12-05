@@ -7,9 +7,6 @@ import {
   Upload, 
   FileText, 
   Type,
-  HelpCircle,
-  FileSpreadsheet,
-  CheckCircle2,
   FileDown
 } from 'lucide-react';
 export default function HeaderNav({ 

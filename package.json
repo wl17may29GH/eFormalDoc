@@ -1,0 +1,10 @@
+{
+  "name": "eformaldoc",
+  "private": true,
+  "description": "長庚大學線上公文製作系統：建置與自動驗證指令（無執行期依賴）",
+  "scripts": {
+    "build": "node build_release.js",
+    "test": "node --test --test-concurrency=2 \"tests/*.test.mjs\"",
+    "verify": "node build_release.js && node --test --test-concurrency=2 \"tests/*.test.mjs\""
+  }
+}

@@ -100,7 +100,10 @@ eFormalDoc/
 │   └── archive/                         <-- index_beta~beta5、app_beta~beta5、舊版使用指南
 │
 ├── 🛠️ 自動化編譯發布腳本
-│   └── build_release.js                 <-- 自動構建 Vite、封裝單檔發布與更新入口網
+│   ├── build_release.js                 <-- 自動構建 Vite、封裝單檔發布與更新入口網
+│   ├── templates/                       <-- 入口網、外包頁外殼、離線指南 Modal 的 HTML/CSS/JS 樣板
+│   ├── tests/                           <-- 以 headless Chrome 驗證各發布檔（npm test）
+│   └── package.json                     <-- npm run build / npm test / npm run verify
 │
 └── 📖 專案說明文件
     └── README.md
@@ -126,7 +129,14 @@ cd ..
 ### 3. 一鍵自動編譯全發布版本
 在專案根目錄執行建置腳本，將自動完成 Vite 打包、產出 `outsourcing.html`、封裝 `outsourcing_v1.0_offline.html`、更新 `letters.html` 及發布門戶 `index.html`：
 ```bash
-node build_release.js
+npm run build        # 等同 node build_release.js
+```
+
+### 4. 自動驗證發布檔
+以本機 Chrome / Edge（headless）實際開啟各發布檔，檢查：載入無錯誤、圖示完整、公函範例帶入預覽、離線版內嵌指南、外包檢核表發包目的切換、依實際高度分頁、編輯面板操作、PDF 匯出頁數等。不需安裝額外套件；找不到瀏覽器時可用環境變數 `CHROME_PATH` 指定。
+```bash
+npm test             # 只驗證
+npm run verify       # 先建置再驗證（建議每次發布前執行）
 ```
 
 ---
