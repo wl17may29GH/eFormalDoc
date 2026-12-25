@@ -42,7 +42,9 @@ body {
     align-items: center;
     box-shadow: var(--shadow);
     z-index: 100;
-    gap: 16px;
+    gap: 8px 16px;
+    flex-wrap: wrap; /* 放不下時按鈕區換到下一行，避免被 body 的 overflow: hidden 裁掉 */
+    flex-shrink: 0;
 }
 
 .logo-area {
@@ -82,14 +84,64 @@ body {
 
 .header-actions {
     display: flex;
+    flex-wrap: wrap;
     gap: 8px;
     align-items: center;
-    flex-shrink: 0;
+    justify-content: flex-end;
+    margin-left: auto;
+    min-width: 0;
 }
 
 .header-actions .btn {
     height: 36px;
     padding: 0 14px;
+}
+
+/* 頂端工具列自動調適：先縮小按鈕，再換行，最後只留圖示（文字說明保留在 title） */
+@media screen and (max-width: 1800px) {
+    .app-header {
+        padding: 8px 16px;
+    }
+    .header-actions {
+        gap: 6px;
+    }
+    .header-actions .btn {
+        height: 34px;
+        padding: 0 9px;
+        gap: 4px;
+        font-size: 0.82rem;
+    }
+}
+
+@media screen and (max-width: 1180px) {
+    /* 字型大小選單只留圖示，讓按鈕維持在一排 */
+    .header-control-item label {
+        font-size: 0 !important;
+    }
+}
+
+@media screen and (max-width: 1080px) {
+    .logo-text p,
+    .header-actions .btn span {
+        display: none;
+    }
+    .logo-text h1 {
+        flex-wrap: wrap;
+        white-space: normal;
+        gap: 0 6px;
+    }
+    .logo-area {
+        flex-shrink: 1;
+    }
+    .header-actions {
+        justify-content: flex-start;
+        margin-left: 0;
+    }
+    .header-actions .btn {
+        width: 38px;
+        height: 38px;
+        padding: 0;
+    }
 }
 
 /* Buttons */

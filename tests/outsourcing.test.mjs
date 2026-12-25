@@ -3,6 +3,7 @@ import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { launch, startServer, fileUrl, findChrome, sleep } from './lib/browser.mjs';
+import { assertHeaderReachable } from './lib/header.mjs';
 import { PRESET_INITIAL_ASSET, PURPOSE_OPTIONS } from '../outsourcing/src/constants/formPresets.js';
 
 const STORAGE_KEY = 'outsourcing_check_form_v3';
@@ -62,6 +63,11 @@ for (const t of targets) {
       const js = await page.resources();
       assert.ok(!js.some(n => /jspdf|html2canvas/.test(n)), `開頁就載入了 PDF 套件：${js.join(', ')}`);
     }
+  });
+
+  test(`${t.name}：頂端工具列在各種視窗寬度下，所有按鈕都點得到`, { skip }, async () => {
+    await page.goto(t.url());
+    await assertHeaderReachable(page, 8);
   });
 
   test(`${t.name}：編輯面板操作（新增/刪除資產、自動算占比、勾選、收合）即時反映到預覽`, { skip }, async () => {

@@ -2,6 +2,7 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { launch, startServer, fileUrl, findChrome } from './lib/browser.mjs';
+import { assertHeaderReachable } from './lib/header.mjs';
 
 const skip = findChrome() ? false : '找不到 Chrome / Edge（可設定 CHROME_PATH）';
 let page, server;
@@ -66,3 +67,10 @@ test('使用指南 user_guide_letters.html：載入無錯誤', { skip }, async (
   assert.deepEqual(page.errors, []);
   assert.ok(await page.eval('document.body.innerText.length') > 1000, '指南內容過短');
 });
+
+for (const p of pages) {
+  test(`${p.name}：頂端工具列在各種視窗寬度下，所有按鈕都點得到`, { skip }, async () => {
+    await page.goto(p.url());
+    await assertHeaderReachable(page, 9);
+  });
+}

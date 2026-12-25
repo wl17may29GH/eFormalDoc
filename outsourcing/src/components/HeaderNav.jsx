@@ -78,7 +78,7 @@ export default function HeaderNav({
       {/* 右側工具操作按鈕區 */}
       <div className="header-actions">
         {/* 編輯區字級切換 (比照 index_beta7.html 貼心設計) */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '5px', marginRight: '4px' }}>
+        <div className="header-control-item" style={{ display: 'flex', alignItems: 'center', gap: '5px', marginRight: '4px' }}>
           <label 
             htmlFor="editor-font-size-select" 
             style={{ fontSize: '0.85rem', fontWeight: 500, color: 'var(--text-dark)', whiteSpace: 'nowrap', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '3px' }}
