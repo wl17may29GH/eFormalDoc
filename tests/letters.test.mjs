@@ -88,15 +88,19 @@ for (const p of pages) {
     const printTitle = () => page.eval(`(() => { let seen; window.alert = () => {}; window.confirm = () => true; window.print = () => { seen = document.title; };
       document.getElementById('btn-print').click(); window.dispatchEvent(new Event('afterprint')); return seen; })()`);
 
-    // 不允許的檔名字元、換行與句尾標點都要清掉
+    // 只取前 10 字；不允許的檔名字元與換行要清掉
     await setVal('up-subject', '檢送A/B案:"合約"\n草案，請查照。');
-    assert.equal(await exportName(), `檢送A B案 合約 草案，請查照_${stamp}_草稿.json`);
-    assert.equal(await printTitle(), `檢送A B案 合約 草案，請查照_${stamp}`);
+    assert.equal(await exportName(), `檢送A B案 合約_${stamp}_草稿.json`);
+    assert.equal(await printTitle(), `檢送A B案 合約_${stamp}`);
     assert.equal(await page.eval('document.title'), title, '列印後網頁標題未還原');
 
-    // 過長的主旨截為 50 字
+    // 剛好截在標點時不留句尾標點；不足 10 字則全部保留
+    await setVal('up-subject', '檢陳本校計畫書乙份，請鑒核。');
+    assert.equal(await printTitle(), `檢陳本校計畫書乙份_${stamp}`);
+    await setVal('up-subject', '檢陳計畫書。');
+    assert.equal(await printTitle(), `檢陳計畫書_${stamp}`);
     await setVal('up-subject', '長'.repeat(80));
-    assert.equal(await printTitle(), `${'長'.repeat(50)}_${stamp}`);
+    assert.equal(await printTitle(), `${'長'.repeat(10)}_${stamp}`);
 
     // 主旨空白時沿用原本命名
     await setVal('up-subject', '');

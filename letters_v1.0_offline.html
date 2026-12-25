@@ -5838,12 +5838,13 @@ document.addEventListener('DOMContentLoaded', () => {
         return read('pa-send-subject') || read('pa-reply-subject');
     }
 
-    // 組成「主旨_日期」檔名（不含副檔名）；主旨空白時回傳空字串，由呼叫端沿用原本命名
+    // 組成「主旨前 10 字_日期」檔名（不含副檔名）；主旨空白時回傳空字串，由呼叫端沿用原本命名
     function getSubjectFileName() {
         const cleaned = getCurrentSubject()
             .replace(/[\\/:*?"<>|\u0000-\u001f]/g, ' ') // Windows 檔名不允許的字元
-            .replace(/\s+/g, ' ');
-        const subject = Array.from(cleaned).slice(0, 50).join('') // 避免檔名過長
+            .replace(/\s+/g, ' ')
+            .trim();
+        const subject = Array.from(cleaned).slice(0, 10).join('') // 避免檔名過長
             .replace(/^[\s.]+|[\s.,;。，、；：]+$/g, '');
         return subject ? `${subject}_${getLocalDateStamp()}` : '';
     }
@@ -6700,7 +6701,7 @@ document.addEventListener('keydown', (e) => {
         <h3><span class="step-number">4</span> 第四步：儲存草稿與匯入</h3>
         <ul>
             <li><strong>自動儲存</strong>：輸入任何字元，系統即會在瀏覽器本機快取（LocalStorage）即時自動儲存 Beta 6 最新草稿，關閉視窗重新開啟自動還原。</li>
-            <li><strong>匯出草稿</strong>：點擊頂端 <kbd>匯出草稿</kbd> 按鈕，可將當前公文下載為標準 <code>.json</code> 草稿檔案，檔名自動取自主旨（例：<code>主旨內容_20261225_草稿.json</code>）。</li>
+            <li><strong>匯出草稿</strong>：點擊頂端 <kbd>匯出草稿</kbd> 按鈕，可將當前公文下載為標準 <code>.json</code> 草稿檔案，檔名自動取自主旨前 10 個字與當天日期（例：<code>檢陳本校115學年度_20261225_草稿.json</code>）。</li>
             <li><strong>匯入草稿</strong>：點擊頂端 <kbd>匯入草稿</kbd> 按鈕，可隨時還原既有草稿（完全向下相容 Beta 5/4/3 草稿格式）。</li>
         </ul>
     </section>
@@ -6715,7 +6716,7 @@ document.addEventListener('keydown', (e) => {
         <div class="callout callout-danger">
             <div class="callout-title">🚨 列印對話框必備參數清單 (請逐一核對)</div>
             <ol>
-                <li><strong>目的地 (印表機)</strong>：選擇實體印表機，或選擇 <strong>「另存為 PDF」</strong>（預設檔名自動取自主旨與當天日期）。</li>
+                <li><strong>目的地 (印表機)</strong>：選擇實體印表機，或選擇 <strong>「另存為 PDF」</strong>（預設檔名自動取自主旨前 10 個字與當天日期）。</li>
                 <li><strong>紙張大小 (Paper Size)</strong>：務必選擇 <strong>A4</strong>。</li>
                 <li><strong>邊距 (Margins)</strong>：務必設定為 <strong>「無」 (None)</strong>。<br>
                     <small style="color: #64748b;">(說明：系統內部已嚴密內建公函 2.3cm / 便函 1.3cm 邊界，若設定預設邊距將導致雙重邊界跑版！)</small></li>

@@ -5373,12 +5373,13 @@ document.addEventListener('DOMContentLoaded', () => {
         return read('pa-send-subject') || read('pa-reply-subject');
     }
 
-    // 組成「主旨_日期」檔名（不含副檔名）；主旨空白時回傳空字串，由呼叫端沿用原本命名
+    // 組成「主旨前 10 字_日期」檔名（不含副檔名）；主旨空白時回傳空字串，由呼叫端沿用原本命名
     function getSubjectFileName() {
         const cleaned = getCurrentSubject()
             .replace(/[\\/:*?"<>|\u0000-\u001f]/g, ' ') // Windows 檔名不允許的字元
-            .replace(/\s+/g, ' ');
-        const subject = Array.from(cleaned).slice(0, 50).join('') // 避免檔名過長
+            .replace(/\s+/g, ' ')
+            .trim();
+        const subject = Array.from(cleaned).slice(0, 10).join('') // 避免檔名過長
             .replace(/^[\s.]+|[\s.,;。，、；：]+$/g, '');
         return subject ? `${subject}_${getLocalDateStamp()}` : '';
     }
