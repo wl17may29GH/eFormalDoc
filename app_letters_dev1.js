@@ -2250,6 +2250,45 @@ document.addEventListener('DOMContentLoaded', () => {
         syncPreview();
     }
 
+    // ==========================================
+    // File Naming (依主旨自動命名匯出草稿與 PDF)
+    // ==========================================
+    const defaultPageTitle = document.title;
+
+    // 取得目前公文的主旨：業洽函依發文 / 回文用途取用，發文主旨空白時改用回文主旨
+    function getCurrentSubject() {
+        const read = (id) => (document.getElementById(id)?.value || '').trim();
+        if (docCategorySelect.value !== 'contact_letter') return read('up-subject');
+        const usage = paUsageMode ? paUsageMode.value : 'both';
+        if (usage === 'reply') return read('pa-reply-subject');
+        if (usage === 'send') return read('pa-send-subject');
+        return read('pa-send-subject') || read('pa-reply-subject');
+    }
+
+    // 組成「主旨_日期」檔名（不含副檔名）；主旨空白時回傳空字串，由呼叫端沿用原本命名
+    function getSubjectFileName() {
+        const cleaned = getCurrentSubject()
+            .replace(/[\\/:*?"<>|\u0000-\u001f]/g, ' ') // Windows 檔名不允許的字元
+            .replace(/\s+/g, ' ');
+        const subject = Array.from(cleaned).slice(0, 50).join('') // 避免檔名過長
+            .replace(/^[\s.]+|[\s.,;。，、；：]+$/g, '');
+        return subject ? `${subject}_${getLocalDateStamp()}` : '';
+    }
+
+    function getLocalDateStamp() {
+        const now = new Date();
+        return `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}`;
+    }
+
+    // 瀏覽器「另存為 PDF」以網頁標題作為預設檔名，故列印期間暫時換成主旨
+    function applyPrintTitle() {
+        document.title = getSubjectFileName() || defaultPageTitle;
+    }
+
+    function restorePageTitle() {
+        document.title = defaultPageTitle;
+    }
+
     // Export Draft to JSON file
     function exportDraftFile() {
         saveDraft();
@@ -2261,8 +2300,8 @@ document.addEventListener('DOMContentLoaded', () => {
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        const dateStr = new Date().toISOString().slice(0, 10).replace(/-/g, '');
-        a.download = `CGU_公函草稿_${category}_${dateStr}.json`;
+        const subjectName = getSubjectFileName();
+        a.download = subjectName ? `${subjectName}_草稿.json` : `CGU_公函草稿_${category}_${getLocalDateStamp()}.json`;
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
@@ -2626,8 +2665,13 @@ document.addEventListener('DOMContentLoaded', () => {
             }
             checkNuoTaiBeforePrint();
             syncPreview();
+            applyPrintTitle();
             window.print();
         });
+
+        // 使用 Ctrl+P 列印時同樣套用主旨檔名，結束後還原網頁標題
+        window.addEventListener('beforeprint', applyPrintTitle);
+        window.addEventListener('afterprint', restorePageTitle);
 
         // Window resize re-balance
         window.addEventListener('resize', () => {

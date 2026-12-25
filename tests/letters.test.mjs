@@ -74,3 +74,42 @@ for (const p of pages) {
     await assertHeaderReachable(page, 9);
   });
 }
+
+for (const p of pages) {
+  test(`${p.name}：匯出草稿與列印 PDF 依主旨自動命名`, { skip }, async () => {
+    await page.goto(p.url(), 300);
+    await page.eval('localStorage.clear()');
+    await page.reload();
+    const setVal = (id, v) => page.eval(`(() => { const e = document.getElementById('${id}'); e.value = ${JSON.stringify(v)}; for (const n of ['input', 'change']) e.dispatchEvent(new Event(n, { bubbles: true })); })()`);
+    const exportName = async () => (await page.download(`document.getElementById('btn-export').click()`))?.name;
+    const title = await page.eval('document.title');
+    const stamp = await page.eval(`(() => { const d = new Date(); return '' + d.getFullYear() + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0'); })()`);
+    // 攔截 window.print，記錄列印當下的網頁標題（即另存 PDF 的預設檔名）
+    const printTitle = () => page.eval(`(() => { let seen; window.alert = () => {}; window.confirm = () => true; window.print = () => { seen = document.title; };
+      document.getElementById('btn-print').click(); window.dispatchEvent(new Event('afterprint')); return seen; })()`);
+
+    // 不允許的檔名字元、換行與句尾標點都要清掉
+    await setVal('up-subject', '檢送A/B案:"合約"\n草案，請查照。');
+    assert.equal(await exportName(), `檢送A B案 合約 草案，請查照_${stamp}_草稿.json`);
+    assert.equal(await printTitle(), `檢送A B案 合約 草案，請查照_${stamp}`);
+    assert.equal(await page.eval('document.title'), title, '列印後網頁標題未還原');
+
+    // 過長的主旨截為 50 字
+    await setVal('up-subject', '長'.repeat(80));
+    assert.equal(await printTitle(), `${'長'.repeat(50)}_${stamp}`);
+
+    // 主旨空白時沿用原本命名
+    await setVal('up-subject', '');
+    assert.equal(await exportName(), `CGU_公函草稿_upward_${stamp}.json`);
+    assert.equal(await printTitle(), title);
+
+    // 業洽函使用發文區主旨，發文區空白時改用回文區
+    await setVal('doc-category-select', 'contact_letter');
+    await setVal('pa-send-subject', '業洽發文主旨');
+    await setVal('pa-reply-subject', '業洽回文主旨');
+    assert.equal(await exportName(), `業洽發文主旨_${stamp}_草稿.json`);
+    await setVal('pa-send-subject', '');
+    assert.equal(await exportName(), `業洽回文主旨_${stamp}_草稿.json`);
+    assert.deepEqual(page.errors, []);
+  });
+}
